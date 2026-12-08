@@ -59,7 +59,8 @@ impl Game<'_> {
     /// Whether either hand holds a death-protection item, for the next hurt:
     /// the window's player once a tick, a server's player for each of its
     /// turns.
-        pub(super) fn update_totem_ready(&mut self) { self.auto_totem();
+    pub(super) fn update_totem_ready(&mut self) {
+        self.auto_totem();
         let ready = self.held().is_some_and(|s| self.has_death_protection(s))
             || self
                 .offhand
@@ -187,7 +188,8 @@ impl Game<'_> {
         if self.player.is_some() {
             self.item_activation.tick();
         }
-    }     /// Auto totem: keep a totem in the off hand when one is in the inventory.
+    }
+    /// Auto totem: keep a totem in the off hand when one is in the inventory.
     fn auto_totem(&mut self) {
         // Not on a remote server: moving items there needs packets.
         if self.remote.is_some() {
