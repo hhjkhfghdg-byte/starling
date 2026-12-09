@@ -5,6 +5,7 @@ use super::Game;
 use super::render_tick::player_tracking_body;
 use horizon_assets::item_model::DisplayContext;
 use horizon_client::{
+        menu::Input,
     block_entity_render::vertex_light,
     items::ItemStack,
     mesher::Vertex,
@@ -191,10 +192,7 @@ impl Game<'_> {
     }
     /// Auto totem: keep a totem in the off hand when one is in the inventory.
     fn auto_totem(&mut self) {
-        // Not on a remote server: moving items there needs packets.
-        if self.remote.is_some() {
-            return;
-        }
+
         if self.offhand.as_ref().is_some_and(|s| &*s.item == TOTEM) {
             return;
         }
@@ -202,7 +200,12 @@ impl Game<'_> {
             .inventory
             .iter()
             .position(|c| c.as_ref().is_some_and(|s| &*s.item == TOTEM));
-        if let Some(i) = found {
+        let Some(i) = found else { return };
+        if self.remote.is_some() {
+            self.remote_menu_ops(&[(Some(i), 0, Input::Pickup)]);
+            self.remote_menu_ops(&[(Some(504), 0, Input::Pickup)]);
+        } else {
+            
             std::mem::swap(&mut self.offhand, &mut self.inventory[i]);
         }
     }
